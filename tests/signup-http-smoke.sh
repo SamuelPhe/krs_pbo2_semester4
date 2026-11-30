@@ -77,6 +77,18 @@ status="$(curl --silent --show-error --cookie "$signup_jar" --cookie-jar "$signu
 [[ "$status" == "200" ]]
 grep -Fq 'Program studi yang dipilih tidak ditemukan' "$WORK_DIR/invalid-program.html"
 
+# Array-shaped values must fail validation without PHP array-to-string warnings.
+status="$(curl --silent --show-error --cookie "$signup_jar" --cookie-jar "$signup_jar" \
+  --output "$WORK_DIR/array-value.html" --write-out '%{http_code}' \
+  --data-urlencode "csrf_token=$token" \
+  --data-urlencode 'nama_mahasiswa=KRS Signup Student' \
+  --data-urlencode "password=$KRS_SIGNUP_TEST_PASSWORD" \
+  --data-urlencode "confirm_password=$KRS_SIGNUP_TEST_PASSWORD" \
+  --data-urlencode 'angkatan=2026' --data-urlencode 'semester[]=2' \
+  --data-urlencode 'id_prodi=111' "$BASE_URL/signup.php")"
+[[ "$status" == "200" ]]
+grep -Fq 'Semester harus berupa angka antara 1 dan 14' "$WORK_DIR/array-value.html"
+
 # A valid registration creates only a Mahasiswa account and redirects to login.
 status="$(curl --silent --show-error --cookie "$signup_jar" --cookie-jar "$signup_jar" \
   --output "$WORK_DIR/registered.html" --write-out '%{http_code}' \
