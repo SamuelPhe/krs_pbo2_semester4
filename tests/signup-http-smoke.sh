@@ -96,11 +96,11 @@ grep -Fq 'href="signup.php"' "$WORK_DIR/login-page.html"
 
 login_account() {
   local role="$1" jar="$2" expected="$3"
-  local login_page="$WORK_DIR/login-$role.html" login_token response status
+  local login_page="$WORK_DIR/login-$role.html" login_response="$WORK_DIR/login-response-$role.html" login_token status
   curl --silent --show-error --cookie-jar "$jar" "$BASE_URL/" -o "$login_page"
   login_token="$(csrf_from_file "$login_page")"
   status="$(curl --silent --show-error --cookie "$jar" --cookie-jar "$jar" \
-    --output "$response" --write-out '%{http_code}' \
+    --output "$login_response" --write-out '%{http_code}' \
     --data-urlencode "csrf_token=$login_token" \
     --data-urlencode "role=$role" \
     --data-urlencode 'username=KRS Signup Student' \
@@ -117,7 +117,7 @@ grep -Fq 'KRS Signup Student' "$WORK_DIR/student-dashboard.html"
 # The same credentials must never authenticate as Admin.
 admin_jar="$WORK_DIR/admin.cookies"
 login_account "Admin" "$admin_jar" "200"
-grep -Fq 'Username, password, atau jenis akun tidak sesuai' "$WORK_DIR/login-Admin.html"
+grep -Fq 'Username, password, atau jenis akun tidak sesuai' "$WORK_DIR/login-response-Admin.html"
 
 # The unique name constraint is surfaced as a safe validation message.
 duplicate_jar="$WORK_DIR/duplicate.cookies"
