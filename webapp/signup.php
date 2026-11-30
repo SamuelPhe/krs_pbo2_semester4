@@ -18,6 +18,12 @@ $formValues = [
 ];
 $programs = [];
 
+// Ignore non-string POST values instead of casting malicious arrays to strings.
+$postString = static function (string $key): string {
+    $value = $_POST[$key] ?? '';
+    return is_string($value) ? $value : '';
+};
+
 try {
     $pdo = krs_db();
     $programs = $pdo->query(
@@ -26,21 +32,21 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $knownToken = (string)($_SESSION['csrf_token'] ?? '');
-        $sentToken = (string)($_POST['csrf_token'] ?? '');
+        $sentToken = $postString('csrf_token');
 
         if ($knownToken === '' || !hash_equals($knownToken, $sentToken)) {
             http_response_code(403);
             $error = 'Sesi formulir tidak valid. Muat ulang halaman dan coba lagi.';
         } else {
             $formValues = [
-                'nama_mahasiswa' => trim((string)($_POST['nama_mahasiswa'] ?? '')),
-                'angkatan' => trim((string)($_POST['angkatan'] ?? '')),
-                'semester' => trim((string)($_POST['semester'] ?? '')),
-                'id_prodi' => trim((string)($_POST['id_prodi'] ?? '')),
+                'nama_mahasiswa' => trim($postString('nama_mahasiswa')),
+                'angkatan' => trim($postString('angkatan')),
+                'semester' => trim($postString('semester')),
+                'id_prodi' => trim($postString('id_prodi')),
             ];
             $name = $formValues['nama_mahasiswa'];
-            $password = (string)($_POST['password'] ?? '');
-            $confirmation = (string)($_POST['confirm_password'] ?? '');
+            $password = $postString('password');
+            $confirmation = $postString('confirm_password');
             $nameLength = preg_match_all('/./us', $name, $characters);
             $cohort = filter_var($formValues['angkatan'], FILTER_VALIDATE_INT);
             $semester = filter_var($formValues['semester'], FILTER_VALIDATE_INT);
