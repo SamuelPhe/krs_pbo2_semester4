@@ -3,6 +3,8 @@ declare(strict_types=1);
 require __DIR__ . '/config.php';
 
 $error = '';
+$notice = (string)($_SESSION['krs_signup_flash'] ?? '');
+unset($_SESSION['krs_signup_flash']);
 $account = $_SESSION['krs_user'] ?? null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -124,17 +126,18 @@ button,input,select{font:inherit}.screen{width:min(1024px,100%);height:min(600px
 .login-form button.submit{position:absolute;left:39.06%;top:70%;width:22.46%;height:6.67%;border:0;background:#08796e;color:#fff;font-weight:700;font-size:18px;cursor:pointer}
 .login-form button.submit:hover{background:#00665d}
 .login-form .signup{position:absolute;right:30.6%;bottom:10.5%;border:0;background:transparent;color:#1468b1;text-decoration:underline;cursor:pointer;font-size:14px}
-.error{position:absolute;left:34.18%;top:13%;width:49%;background:#fff0f0;border:1px solid #e6b5b5;color:#982d2d;padding:9px 12px;font-size:13px;z-index:2}
+.error{position:absolute;left:34.18%;top:13%;width:49%;background:#fff0f0;border:1px solid #e6b5b5;color:#982d2d;padding:9px 12px;font-size:13px;z-index:2}.notice{position:absolute;left:34.18%;top:13%;width:49%;background:#edf8f2;border:1px solid #b8d9cd;color:#245f48;padding:9px 12px;font-size:13px;z-index:2}
 .dashboard{height:100%;padding:22px 25px;background:linear-gradient(135deg,#f4f7f7,#fff)}
 .top{display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid #08796e;padding:0 0 13px;gap:14px}.top h1{margin:0;color:#08796e;font-size:25px}.top form{margin:0}.btn{border:0;background:#08796e;color:white;padding:9px 14px;cursor:pointer}.welcome{margin:20px 0 14px}.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.tile{border:1px solid #d7e0df;border-top:4px solid #08796e;background:white;padding:14px}.tile small{display:block;color:#677a78}.tile strong{display:block;font-size:25px;margin-top:7px}.panel-title{margin:24px 0 10px;color:#08796e;font-size:18px}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.feature-link,.feature-disabled{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:10px 15px;text-decoration:none}.feature-link{background:#08796e;color:#fff}.feature-link:hover{background:#f0a72d;color:#243c3a}.feature-disabled{background:#edf2f1;color:#627470;border:1px dashed #cad7d4}.feature-disabled small{font-size:11px;color:#71817f}.footnote{color:#70817f;font-size:12px;margin-top:18px}
-@media(max-width:720px){body{padding:0}.screen{height:auto;min-height:100vh;width:100%;overflow:auto}.login-bg{object-fit:cover}.login-form select,.login-form input{left:9%;width:82%;height:44px}.login-form select{top:36%}.login-form input.username{top:48%}.login-form input.password{top:60%}.login-form .show{left:auto;right:10%;top:61%}.login-form button.submit{left:20%;top:71%;width:60%;height:46px}.login-form .signup{right:15%;bottom:9%}.error{left:8%;top:10%;width:84%}.dashboard{padding:18px}.tiles{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.top h1{font-size:19px}}
+@media(max-width:720px){body{padding:0}.screen{height:auto;min-height:100vh;width:100%;overflow:auto}.login-bg{object-fit:cover}.login-form select,.login-form input{left:9%;width:82%;height:44px}.login-form select{top:36%}.login-form input.username{top:48%}.login-form input.password{top:60%}.login-form .show{left:auto;right:10%;top:61%}.login-form button.submit{left:20%;top:71%;width:60%;height:46px}.login-form .signup{right:15%;bottom:9%}.error{left:8%;top:10%;width:84%}.notice{left:8%;top:10%;width:84%}.dashboard{padding:18px}.tiles{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:1fr}.top h1{font-size:19px}}
 </style>
 <link rel="stylesheet" href="ui.css?v=20261122">
 </head><body>
 <div class="screen">
 <?php if (!$account): ?>
 <img class="login-bg" src="https://raw.githubusercontent.com/SamuelPhe/krs_pbo2_semester4/master/src/main/resources/desain/Login%20(2).png" alt="">
-<?php if ($error !== ''): ?><div class="error"><?=krs_e($error)?></div><?php endif; ?>
+<?php if ($error !== ''): ?><div class="error" role="alert"><?=krs_e($error)?></div><?php endif; ?>
+<?php if ($notice !== ''): ?><div class="notice" role="status"><?=krs_e($notice)?></div><?php endif; ?>
 <form class="login-form" method="post" autocomplete="on">
 <input type="hidden" name="csrf_token" value="<?=krs_e($_SESSION['csrf_token'])?>">
 <select name="role" aria-label="Jenis akun">
@@ -144,7 +147,7 @@ button,input,select{font:inherit}.screen{width:min(1024px,100%);height:min(600px
 <input class="password" id="password" type="password" name="password" placeholder="Password" autocomplete="current-password" required>
 <input class="show" type="checkbox" aria-label="Tampilkan password" onchange="document.getElementById('password').type=this.checked?'text':'password'">
 <button class="submit" type="submit">Login</button>
-<button class="signup" type="button" onclick="alert('Pendaftaran akun mengikuti proses pada aplikasi asli dan belum dibuka pada portal demo.')">Sign Up</button>
+<a class="signup" href="signup.php">Sign Up</a>
 </form>
 <?php else: ?>
 <div class="dashboard">
