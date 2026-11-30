@@ -47,6 +47,7 @@ jobs:
           bash -n .devcontainer/start-desktop-app.sh
           bash -n tests/profile-guard.sh
           bash -n tests/profile-http-smoke.sh
+          bash -n tests/signup-http-smoke.sh
           bash -n tests/krs-period-smoke.sh
           bash -n tests/student-krs-smoke.sh
           bash -n tests/advisor-review-smoke.sh
@@ -71,6 +72,7 @@ jobs:
           test "$password_columns" -eq 3
           localWorkspaceFolderBasename=krs docker compose -f .devcontainer/docker-compose.yml exec -T web php -l /var/www/html/config.php
           localWorkspaceFolderBasename=krs docker compose -f .devcontainer/docker-compose.yml exec -T web php -l /var/www/html/index.php
+          localWorkspaceFolderBasename=krs docker compose -f .devcontainer/docker-compose.yml exec -T web php -l /var/www/html/signup.php
           localWorkspaceFolderBasename=krs docker compose -f .devcontainer/docker-compose.yml exec -T web php -l /var/www/html/profile.php
           localWorkspaceFolderBasename=krs docker compose -f .devcontainer/docker-compose.yml exec -T web php -l /var/www/html/krs.php
           localWorkspaceFolderBasename=krs docker compose -f .devcontainer/docker-compose.yml exec -T web php -l /var/www/html/pengajuan.php
@@ -110,6 +112,28 @@ jobs:
             echo krs_password_verify((string)getenv("KRS_PROFILE_NEXT_PASSWORD"), $stored) ? "verified" : "failed";
           ')
           test "$password_status" = "verified"
+
+      - name: Verify student self-registration
+        run: |
+          signup_password="$(openssl rand -hex 20)"
+          KRS_SIGNUP_TEST_PASSWORD="$signup_password" bash tests/signup-http-smoke.sh http://127.0.0.1:8081
+          signup_status=$(localWorkspaceFolderBasename=krs docker compose -f .devcontainer/docker-compose.yml exec -T -e KRS_SIGNUP_TEST_PASSWORD="$signup_password" web php -r '
+            require "/var/www/html/config.php";
+            $pdo = krs_db();
+            $statement = $pdo->prepare("SELECT id_mahasiswa, id_prodi, id_dosen_pa, angkatan, semester, password FROM mahasiswa WHERE nama_mahasiswa = ?");
+            $statement->execute(["KRS Signup Student"]);
+            $row = $statement->fetch();
+            if (!$row || $row["id_dosen_pa"] !== null || (int)$row["id_prodi"] !== 111
+                || (int)$row["angkatan"] !== 2026 || (int)$row["semester"] !== 2
+                || !krs_password_verify((string)getenv("KRS_SIGNUP_TEST_PASSWORD"), (string)$row["password"])) {
+                exit(1);
+            }
+            $count = $pdo->prepare("SELECT COUNT(*) FROM mahasiswa WHERE nama_mahasiswa = ?");
+            $count->execute(["KRS Signup Student"]);
+            if ((int)$count->fetchColumn() !== 1) exit(1);
+            echo "verified";
+          ')
+          test "$signup_status" = "verified"
 
       - name: Verify admin KRS period management
         run: |
