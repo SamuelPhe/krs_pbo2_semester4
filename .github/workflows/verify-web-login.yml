@@ -33,6 +33,7 @@ jobs:
         run: |
           php -l webapp/config.php
           php -l webapp/index.php
+          php -l webapp/signup.php
 
   java-compile:
     runs-on: ubuntu-latest
