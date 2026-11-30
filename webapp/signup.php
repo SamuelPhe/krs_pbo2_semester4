@@ -152,6 +152,7 @@ body{margin:0;min-height:100vh;padding:14px;background:#e7e9eb;color:#1f2e2c;fon
  .field input,.field select{width:100%;height:44px;min-height:44px;border-radius:3px}
  .show-password{position:static;width:auto;height:auto;justify-content:flex-start;gap:7px;font-size:13px;color:#465b56}
  .show-password input{width:18px;height:18px}
+ .show-password .sr-only{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal;border:0}
  .submit,.login{position:static;width:100%;height:46px}
  .login{display:block;padding:12px;text-align:center}
  .error{position:static;width:auto;margin:0}
