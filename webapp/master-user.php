@@ -35,7 +35,7 @@ $success = (string)($_SESSION['master_user_flash'] ?? '');
 unset($_SESSION['master_user_flash']);
 
 $programs = $pdo->query('SELECT id_prodi, nama_prodi FROM prodi ORDER BY nama_prodi')->fetchAll();
-$lecturers = $pdo->query('SELECT id_dosen, nama_dosen, posisi FROM dosen ORDER BY nama_dosen')->fetchAll();
+$lecturers = $pdo->query("SELECT id_dosen, nama_dosen, posisi FROM dosen WHERE LOWER(posisi) = 'dosen pa' ORDER BY nama_dosen")->fetchAll();
 $values = [
     'id' => '', 'name' => '', 'position' => 'dosen', 'program' => '',
     'advisor' => '', 'cohort' => (string)date('Y'), 'semester' => '1',
@@ -174,10 +174,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $error = 'Program studi tidak ditemukan.';
                         }
                         if ($error === '' && $advisorId !== null) {
-                            $check = $pdo->prepare('SELECT COUNT(*) FROM dosen WHERE id_dosen = ?');
+                            $check = $pdo->prepare("SELECT COUNT(*) FROM dosen WHERE id_dosen = ? AND LOWER(posisi) = 'dosen pa'");
                             $check->execute([$advisorId]);
                             if ((int)$check->fetchColumn() !== 1) {
-                                $error = 'Dosen yang dipilih tidak ditemukan.';
+                                $error = 'Akun yang dipilih bukan Dosen PA yang valid.';
                             }
                         }
                     }

@@ -100,6 +100,18 @@ code_expected "$status" 303 "Create Kaprodi"
 get_page "master-user.php?type=dosen" "$admin" "$WORK/dosen-list-2.html"
 kaprodi_id="$(row_id "$WORK/dosen-list-2.html" "KRS CRUD Kaprodi")"
 
+# A regular lecturer must not be assignable as an academic advisor.
+get_page "master-user.php?type=mahasiswa&new=1" "$admin" "$WORK/student-invalid-advisor.html"
+token="$(csrf "$WORK/student-invalid-advisor.html")"
+status="$(post_form "$admin" "master-user.php?type=mahasiswa" "$WORK/student-invalid-advisor-result.html" \\
+  --data-urlencode "csrf_token=$token" --data-urlencode 'type=mahasiswa' --data-urlencode 'edit_id=0' \\
+  --data-urlencode 'action=save' --data-urlencode 'id=' --data-urlencode 'name=KRS Invalid Advisor Student' \\
+  --data-urlencode 'program=111' --data-urlencode 'advisor=995003' \\
+  --data-urlencode 'cohort=2026' --data-urlencode 'semester=3' \\
+  --data-urlencode "password=$KRS_REMAINING_PASSWORD")"
+code_expected "$status" 200 "Reject non-PA advisor"
+grep -Fq 'bukan Dosen PA yang valid' "$WORK/student-invalid-advisor-result.html"
+
 # Create and edit a student, including Prodi and Dosen PA assignment.
 get_page "master-user.php?type=mahasiswa&new=1" "$admin" "$WORK/student-new.html"
 token="$(csrf "$WORK/student-new.html")"
